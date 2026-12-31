@@ -145,6 +145,117 @@
         </article>
       </section>
 
+      <section class="tracker-section" aria-labelledby="tracker-title">
+        <div class="section-heading tracker-section-heading">
+          <div>
+            <p class="eyebrow">PRACTICE &amp; BUILD</p>
+            <h2 id="tracker-title">Your year of showing up</h2>
+          </div>
+          <span class="tracker-year" data-tracker-year></span>
+        </div>
+
+        <p id="tracker-status" class="tracker-status" role="status" aria-live="polite"></p>
+
+        <div id="tracker-setup-note" class="tracker-setup-note" hidden>
+          <strong>Connect your private tracker</strong>
+          <p>Set up Supabase to save ballet and coding hours securely and sync them between your devices.</p>
+          <a href="https://github.com/yuzhubi0409/Yuzhu-Bi-2027-Becoming/blob/main/SUPABASE_SETUP.md">Open the setup guide <span aria-hidden="true">→</span></a>
+        </div>
+
+        <section id="tracker-auth" class="tracker-auth" aria-label="Tracker account" hidden>
+          <div>
+            <p class="eyebrow">PRIVATE CLOUD SYNC</p>
+            <h3>Sign in to your tracker</h3>
+            <p>Your practice data is private to your account.</p>
+          </div>
+          <form id="auth-form" class="auth-form">
+            <label>
+              Email
+              <input id="auth-email" type="email" autocomplete="email" required />
+            </label>
+            <label>
+              Password
+              <input id="auth-password" type="password" autocomplete="current-password" minlength="8" required />
+            </label>
+            <div class="auth-actions">
+              <button class="save-button" type="submit" data-auth-mode="login">Sign in</button>
+              <button class="auth-secondary-button" type="submit" data-auth-mode="signup">Create account</button>
+            </div>
+          </form>
+          <button id="sign-out-button" class="auth-secondary-button sign-out-button" type="button" hidden>Sign out</button>
+        </section>
+
+        <section id="tracker-content" class="tracker-content" aria-label="Practice hour tracker">
+          <form id="log-form" class="log-form" hidden>
+            <label>
+              Activity
+              <select id="log-activity">
+                <option value="ballet">Ballet practice</option>
+                <option value="coding">Coding</option>
+              </select>
+            </label>
+            <label>
+              Date
+              <input id="log-date" type="date" required />
+            </label>
+            <label>
+              Total hours that day
+              <input id="log-hours" type="number" min="0" max="24" step="0.25" placeholder="e.g. 1.5" required />
+            </label>
+            <button class="save-button log-save-button" type="submit">Save daily total</button>
+            <p class="log-help">Enter a day's total (0 clears it). Click any square to choose a date and activity.</p>
+          </form>
+
+          <div class="tracker-grid">
+            <article class="tracker-card" data-activity="ballet">
+              <div class="tracker-card-heading">
+                <div>
+                  <p class="eyebrow">MOVEMENT</p>
+                  <h3>Ballet practice</h3>
+                </div>
+                <div class="tracker-totals">
+                  <strong data-total-hours>0 h</strong>
+                  <span><span data-active-days>0</span> active days</span>
+                </div>
+              </div>
+              <div class="heatmap-scroll" tabindex="0" aria-label="Ballet practice calendar heatmap">
+                <div class="heatmap-months" aria-hidden="true"></div>
+                <div class="heatmap-layout">
+                  <div class="heatmap-weekdays" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+                  <div class="heatmap-grid" role="group" aria-label="Ballet hours by day"></div>
+                </div>
+              </div>
+              <div class="heatmap-legend" aria-label="Color intensity: no hours, under half an hour, half to one hour, one to two hours, two hours or more">
+                <span>Less</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>More hours</span>
+              </div>
+            </article>
+
+            <article class="tracker-card" data-activity="coding">
+              <div class="tracker-card-heading">
+                <div>
+                  <p class="eyebrow">MAKING</p>
+                  <h3>Coding</h3>
+                </div>
+                <div class="tracker-totals">
+                  <strong data-total-hours>0 h</strong>
+                  <span><span data-active-days>0</span> active days</span>
+                </div>
+              </div>
+              <div class="heatmap-scroll" tabindex="0" aria-label="Coding calendar heatmap">
+                <div class="heatmap-months" aria-hidden="true"></div>
+                <div class="heatmap-layout">
+                  <div class="heatmap-weekdays" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+                  <div class="heatmap-grid" role="group" aria-label="Coding hours by day"></div>
+                </div>
+              </div>
+              <div class="heatmap-legend" aria-label="Color intensity: no hours, under half an hour, half to one hour, one to two hours, two hours or more">
+                <span>Less</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>More hours</span>
+              </div>
+            </article>
+          </div>
+        </section>
+      </section>
+
       <section class="bottom-grid">
         <article class="highlights-card">
           <div class="card-title-row">
