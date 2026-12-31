@@ -280,34 +280,6 @@ h1, h2, blockquote {
   line-height: 1.65;
 }
 
-.progress-ring {
-  width: 150px;
-  height: 150px;
-  flex: 0 0 150px;
-  position: relative;
-  z-index: 2;
-}
-
-.progress-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.progress-ring circle { fill: none; stroke-width: 7; }
-.ring-track { stroke: rgba(255,255,255,.13); }
-.ring-progress {
-  stroke: #efb195;
-  stroke-linecap: round;
-  stroke-dasharray: 383.3;
-  stroke-dashoffset: 122.7;
-}
-
-.ring-label {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  text-align: center;
-}
-.ring-label strong { font-family: Georgia, serif; font-size: 31px; font-weight: 500; }
-.ring-label span { margin-top: 3px; color: #b8c8c1; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; }
-
 .quote-card {
   background: #eadbc7;
   padding: 24px 28px 20px;
@@ -684,7 +656,7 @@ h1, h2, blockquote {
   column-gap: 4px;
   width: max-content;
 }
-.heatmap-months { height: 20px; align-items: start; color: #92978f; font-size: 9px; }
+.heatmap-months { height: 20px; align-items: start; margin-left: 32px; color: #92978f; font-size: 9px; }
 .heatmap-months span { white-space: nowrap; }
 .heatmap-layout { display: flex; align-items: start; gap: 8px; width: max-content; }
 .heatmap-weekdays {
@@ -927,8 +899,6 @@ h1, h2, blockquote {
   .month-strip { overflow-x: auto; grid-template-columns: repeat(12, 52px); }
   .hero-grid, .bottom-grid { grid-template-columns: 1fr; }
   .hero-card { min-height: 220px; padding: 28px 24px; }
-  .progress-ring { width: 120px; height: 120px; flex-basis: 120px; }
-  .ring-progress { stroke-dasharray: 383.3; stroke-dashoffset: 122.7; }
   .stats-grid { grid-template-columns: 1fr; }
   .stat-card { height: 110px; }
   .quote-card { min-height: 210px; }
@@ -943,8 +913,6 @@ h1, h2, blockquote {
 @media (max-width: 440px) {
   .hero-card h2 { font-size: 36px; }
   .hero-text { max-width: 210px; }
-  .progress-ring { width: 100px; height: 100px; flex-basis: 100px; }
-  .ring-label strong { font-size: 24px; }
   .bottom-grid { margin-bottom: 10px; }
   .moment { grid-template-columns: 38px 50px 1fr 15px; }
   .moment-image { width: 50px; }
