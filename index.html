@@ -31,6 +31,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5m0 14.5h16M7.5 16l3-4 2.5 2 4-6" /></svg>
           <span>Reflections</span>
         </a>
+        <a class="nav-item" href="#library-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2zM17 7h2a1 1 0 0 1 1 1v11h-3M8 8h5M8 11h5" /></svg>
+          <span>Library</span>
+        </a>
       </nav>
 
       <div class="profile">
@@ -254,6 +258,60 @@
             </article>
           </div>
         </section>
+      </section>
+
+      <section class="library-section" aria-labelledby="library-title">
+        <div class="library-heading">
+          <div>
+            <p class="eyebrow">IDEAS TO CARRY WITH YOU</p>
+            <h2 id="library-title">Your reading library</h2>
+            <p class="library-intro">Keep your place, one page at a time.</p>
+          </div>
+          <div class="library-summary">
+            <strong id="library-reading-count">0</strong>
+            <span>books in progress</span>
+          </div>
+        </div>
+
+        <p id="library-status" class="library-status" role="status" aria-live="polite"></p>
+
+        <form id="book-form" class="book-form">
+          <div class="book-form-heading">
+            <div>
+              <p class="eyebrow">YOUR BOOKSHELF</p>
+              <h3 id="book-form-title">Add a book</h3>
+            </div>
+            <button id="cancel-book-edit" class="book-cancel-button" type="button" hidden>Cancel edit</button>
+          </div>
+          <input id="book-id" type="hidden" />
+          <div class="book-fields">
+            <label>
+              Book title
+              <input id="book-title" type="text" maxlength="160" placeholder="What are you reading?" required />
+            </label>
+            <label>
+              Author
+              <input id="book-author" type="text" maxlength="120" placeholder="Author name" required />
+            </label>
+            <label>
+              Total pages
+              <input id="book-total-pages" type="number" min="1" max="100000" step="1" placeholder="e.g. 320" required />
+            </label>
+            <label>
+              Bookmarked page
+              <input id="book-current-page" type="number" min="0" max="100000" step="1" value="0" required />
+            </label>
+            <label class="book-cover-upload">
+              Cover image <span>optional</span>
+              <input id="book-cover" type="file" accept="image/*" />
+              <small>We’ll crop it to fit the bookshelf cover.</small>
+            </label>
+            <button class="save-button book-save-button" type="submit">Add to library</button>
+          </div>
+          <p class="book-form-help">Page numbers and cover images are saved in this browser.</p>
+        </form>
+
+        <div id="book-library" class="book-grid" aria-live="polite"></div>
       </section>
 
       <section class="bottom-grid">

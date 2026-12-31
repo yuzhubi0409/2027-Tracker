@@ -280,6 +280,10 @@ document.querySelectorAll(".nav-item").forEach((item) => {
     event.preventDefault();
     document.querySelector(".nav-item.active")?.classList.remove("active");
     item.classList.add("active");
+    const targetId = item.getAttribute("href");
+    if (targetId && targetId !== "#") {
+      document.querySelector(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   });
 });
 
@@ -466,4 +470,347 @@ if (!isSupabaseConfigured) {
       setTrackerStatus(error.message, true);
     }
   })();
+}
+
+const BOOKS_STORAGE_KEY = "my-year-reading-library";
+const starterBooks = [
+  {
+    id: "computer-architecture",
+    title: "Computer Architecture: A Quantitative Approach",
+    author: "John L. Hennessy & David A. Patterson",
+    description: "Computer architecture, processor design, and turning abstract ideas into engineering decisions. You noted that Jensen said this book had a major personal impact.",
+    totalPages: 0,
+    currentPage: 0,
+    coverStyle: 0,
+  },
+  {
+    id: "innovators-dilemma",
+    title: "The Innovator's Dilemma",
+    author: "Clayton M. Christensen",
+    description: "Why successful companies can miss disruptive technologies, and how industries evolve. You noted Jensen especially liked its explanation of technological disruption.",
+    totalPages: 0,
+    currentPage: 0,
+    coverStyle: 1,
+  },
+  {
+    id: "positioning",
+    title: "Positioning: The Battle for Your Mind",
+    author: "Al Ries & Jack Trout",
+    description: "Customer perception, differentiation, and how to position a company in its market. You noted Jensen described it as strategy, not merely marketing.",
+    totalPages: 0,
+    currentPage: 0,
+    coverStyle: 2,
+  },
+  {
+    id: "crossing-the-chasm",
+    title: "Crossing the Chasm",
+    author: "Geoffrey Moore",
+    description: "How technology companies move from early adopters to mainstream markets.",
+    totalPages: 0,
+    currentPage: 0,
+    coverStyle: 3,
+  },
+  {
+    id: "zero-to-one",
+    title: "Zero to One",
+    author: "Peter Thiel",
+    description: "Building genuinely new businesses and creating new markets.",
+    totalPages: 0,
+    currentPage: 0,
+    coverStyle: 4,
+  },
+  {
+    id: "sapiens",
+    title: "Sapiens",
+    author: "Yuval Noah Harari",
+    description: "A broad look at human history, civilisation, and how societies develop.",
+    totalPages: 0,
+    currentPage: 0,
+    coverStyle: 5,
+  },
+  {
+    id: "high-output-management",
+    title: "High Output Management",
+    author: "Andrew Grove",
+    description: "Management, organisational effectiveness, and building productive teams.",
+    totalPages: 0,
+    currentPage: 0,
+    coverStyle: 6,
+  },
+];
+
+const libraryStatus = document.querySelector("#library-status");
+const bookForm = document.querySelector("#book-form");
+const bookGrid = document.querySelector("#book-library");
+const bookFormTitle = document.querySelector("#book-form-title");
+const bookIdInput = document.querySelector("#book-id");
+const bookTitleInput = document.querySelector("#book-title");
+const bookAuthorInput = document.querySelector("#book-author");
+const bookTotalPagesInput = document.querySelector("#book-total-pages");
+const bookCurrentPageInput = document.querySelector("#book-current-page");
+const bookCoverInput = document.querySelector("#book-cover");
+const bookSaveButton = bookForm.querySelector(".book-save-button");
+const cancelBookEditButton = document.querySelector("#cancel-book-edit");
+const libraryReadingCount = document.querySelector("#library-reading-count");
+let books = [];
+
+function setLibraryStatus(message, isError = false) {
+  libraryStatus.textContent = message;
+  libraryStatus.dataset.error = isError ? "true" : "false";
+}
+
+function persistBooks(nextBooks) {
+  localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(nextBooks));
+  books = nextBooks;
+  renderBooks();
+}
+
+function readBooks() {
+  const saved = localStorage.getItem(BOOKS_STORAGE_KEY);
+  if (!saved) {
+    localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(starterBooks));
+    return starterBooks.map((book) => ({ ...book }));
+  }
+  const parsed = JSON.parse(saved);
+  if (!Array.isArray(parsed)) throw new Error("Saved library data is not in the expected format.");
+  return parsed.filter((book) => (
+    book
+      && typeof book.id === "string"
+      && typeof book.title === "string"
+      && typeof book.author === "string"
+      && Number.isFinite(Number(book.currentPage))
+      && Number.isFinite(Number(book.totalPages))
+  ));
+}
+
+function makeBookElement(book) {
+  const card = document.createElement("article");
+  card.className = "book-card";
+
+  const cover = document.createElement("div");
+  cover.className = "book-cover";
+  cover.dataset.coverStyle = String(Number(book.coverStyle) || 0);
+  cover.setAttribute("role", "img");
+  cover.setAttribute("aria-label", `Cover for ${book.title}`);
+
+  if (book.coverData) {
+    const image = document.createElement("img");
+    image.className = "book-cover-photo";
+    image.src = book.coverData;
+    image.alt = "";
+    cover.append(image);
+  }
+
+  const coverCopy = document.createElement("div");
+  coverCopy.className = "book-cover-copy";
+  const coverKicker = document.createElement("p");
+  coverKicker.className = "book-cover-kicker";
+  coverKicker.textContent = "On the reading list";
+  const coverTitle = document.createElement("p");
+  coverTitle.className = "book-cover-title";
+  coverTitle.textContent = book.title;
+  const coverAuthor = document.createElement("p");
+  coverAuthor.className = "book-cover-author";
+  coverAuthor.textContent = book.author;
+  coverCopy.append(coverKicker, coverTitle, coverAuthor);
+  cover.append(coverCopy);
+
+  const content = document.createElement("div");
+  content.className = "book-card-content";
+  const title = document.createElement("h3");
+  title.className = "book-card-title";
+  title.textContent = book.title;
+  const author = document.createElement("p");
+  author.className = "book-card-author";
+  author.textContent = book.author;
+  const description = document.createElement("p");
+  description.className = "book-card-description";
+  description.textContent = book.description || "A book on your reading list.";
+
+  const progressHeading = document.createElement("div");
+  progressHeading.className = "book-progress-heading";
+  const percentage = document.createElement("strong");
+  const pageSummary = document.createElement("span");
+  const progressTrack = document.createElement("div");
+  progressTrack.className = "book-progress-track";
+  progressTrack.setAttribute("role", "progressbar");
+  progressTrack.setAttribute("aria-label", `Reading progress for ${book.title}`);
+  const progressFill = document.createElement("div");
+  progressFill.className = "book-progress-fill";
+  const hasPageCount = Number(book.totalPages) > 0;
+  const progress = hasPageCount
+    ? Math.min(100, Math.round((Number(book.currentPage) / Number(book.totalPages)) * 100))
+    : 0;
+  percentage.textContent = hasPageCount ? `${progress}%` : "—";
+  pageSummary.textContent = hasPageCount
+    ? `Page ${book.currentPage} of ${book.totalPages}`
+    : "Set your edition's page count";
+  progressFill.style.width = `${progress}%`;
+  progressTrack.setAttribute("aria-valuemin", "0");
+  progressTrack.setAttribute("aria-valuemax", "100");
+  progressTrack.setAttribute("aria-valuenow", String(progress));
+  progressTrack.append(progressFill);
+  progressHeading.append(percentage, pageSummary);
+
+  const actions = document.createElement("div");
+  actions.className = "book-card-actions";
+  const editButton = document.createElement("button");
+  editButton.type = "button";
+  editButton.dataset.action = "edit";
+  editButton.dataset.bookId = book.id;
+  editButton.textContent = hasPageCount ? "Update progress" : "Set page count";
+  editButton.setAttribute("aria-label", `${hasPageCount ? "Update progress for" : "Set page count for"} ${book.title}`);
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.dataset.action = "remove";
+  removeButton.dataset.bookId = book.id;
+  removeButton.textContent = "Remove";
+  removeButton.setAttribute("aria-label", `Remove ${book.title} from your library`);
+  actions.append(editButton, removeButton);
+
+  content.append(title, author, description, progressHeading, progressTrack, actions);
+  card.append(cover, content);
+  return card;
+}
+
+function renderBooks() {
+  bookGrid.replaceChildren(...books.map(makeBookElement));
+  libraryReadingCount.textContent = books.filter((book) => (
+    Number(book.totalPages) > 0 && Number(book.currentPage) < Number(book.totalPages)
+  )).length;
+}
+
+function resetBookForm() {
+  bookForm.reset();
+  bookIdInput.value = "";
+  bookCurrentPageInput.value = "0";
+  bookFormTitle.textContent = "Add a book";
+  bookSaveButton.textContent = "Add to library";
+  cancelBookEditButton.hidden = true;
+}
+
+function startEditingBook(book) {
+  bookIdInput.value = book.id;
+  bookTitleInput.value = book.title;
+  bookAuthorInput.value = book.author;
+  bookTotalPagesInput.value = book.totalPages || "";
+  bookCurrentPageInput.value = book.currentPage || "0";
+  bookCoverInput.value = "";
+  bookFormTitle.textContent = "Update your book";
+  bookSaveButton.textContent = "Save book";
+  cancelBookEditButton.hidden = false;
+  bookForm.scrollIntoView({ behavior: "smooth", block: "center" });
+  bookTitleInput.focus();
+}
+
+async function cropBookCover(file) {
+  if (!file.type.startsWith("image/")) throw new Error("Choose an image file for the cover.");
+  if (file.size > 12 * 1024 * 1024) throw new Error("Choose a cover image smaller than 12 MB.");
+
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+    const targetRatio = 4 / 5;
+    const sourceRatio = bitmap.width / bitmap.height;
+    let sourceX = 0;
+    let sourceY = 0;
+    let sourceWidth = bitmap.width;
+    let sourceHeight = bitmap.height;
+    if (sourceRatio > targetRatio) {
+      sourceWidth = bitmap.height * targetRatio;
+      sourceX = (bitmap.width - sourceWidth) / 2;
+    } else {
+      sourceHeight = bitmap.width / targetRatio;
+      sourceY = (bitmap.height - sourceHeight) / 2;
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 480;
+    canvas.height = 600;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Your browser could not prepare the cover image.");
+    context.drawImage(bitmap, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.84);
+  } finally {
+    bitmap?.close();
+  }
+}
+
+bookForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const title = bookTitleInput.value.trim();
+  const author = bookAuthorInput.value.trim();
+  const totalPages = Number(bookTotalPagesInput.value);
+  const currentPage = Number(bookCurrentPageInput.value);
+  if (!title || !author || !Number.isInteger(totalPages) || totalPages < 1 || totalPages > 100000) {
+    setLibraryStatus("Enter a title, author, and a valid total page count.", true);
+    return;
+  }
+  if (!Number.isInteger(currentPage) || currentPage < 0 || currentPage > totalPages) {
+    setLibraryStatus("Your bookmarked page must be between 0 and the total page count.", true);
+    return;
+  }
+
+  const existingBook = books.find((book) => book.id === bookIdInput.value);
+  let coverData = existingBook?.coverData || "";
+  const coverFile = bookCoverInput.files?.[0];
+  if (coverFile) {
+    try {
+      coverData = await cropBookCover(coverFile);
+    } catch (error) {
+      setLibraryStatus(error.message, true);
+      return;
+    }
+  }
+
+  const book = {
+    id: existingBook?.id || `book-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    title,
+    author,
+    description: existingBook?.description || "",
+    totalPages,
+    currentPage,
+    coverStyle: existingBook?.coverStyle ?? books.length % 7,
+    ...(coverData ? { coverData } : {}),
+  };
+  const nextBooks = existingBook
+    ? books.map((item) => item.id === existingBook.id ? book : item)
+    : [...books, book];
+
+  try {
+    persistBooks(nextBooks);
+    setLibraryStatus(`Saved “${title}” — ${Math.round((currentPage / totalPages) * 100)}% read.`);
+    resetBookForm();
+  } catch (error) {
+    setLibraryStatus(`Could not save this book in browser storage: ${error.message}`, true);
+  }
+});
+
+cancelBookEditButton.addEventListener("click", resetBookForm);
+
+bookGrid.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const book = books.find((item) => item.id === button.dataset.bookId);
+  if (!book) return;
+  if (button.dataset.action === "edit") {
+    startEditingBook(book);
+    return;
+  }
+  if (button.dataset.action === "remove" && window.confirm(`Remove “${book.title}” from your library?`)) {
+    try {
+      persistBooks(books.filter((item) => item.id !== book.id));
+      setLibraryStatus(`Removed “${book.title}” from your library.`);
+      if (bookIdInput.value === book.id) resetBookForm();
+    } catch (error) {
+      setLibraryStatus(`Could not update your library: ${error.message}`, true);
+    }
+  }
+});
+
+try {
+  books = readBooks();
+  renderBooks();
+} catch (error) {
+  setLibraryStatus(`Could not load your library: ${error.message}`, true);
 }

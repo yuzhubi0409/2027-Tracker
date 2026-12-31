@@ -21,3 +21,5 @@ The tracker stores daily ballet and coding totals in Supabase so the same accoun
 6. Wait for GitHub Pages to redeploy, then open the site and create an account. If email confirmation is enabled, confirm the email before signing in. Use the same account on your other devices.
 
 The heatmaps show the total hours for each activity on each day in 2027. Enter hours in 15-minute increments; saving a date replaces that activity's daily total, and entering `0` clears it. Color levels are under 0.5, 0.5–under 1, 1–under 2, and 2 or more hours.
+
+The reading library is saved separately in the current browser. Book page counts and uploaded cover images do not sync through Supabase.
