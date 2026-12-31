@@ -2,6 +2,7 @@ const SUPABASE_URL = "";
 const SUPABASE_PUBLISHABLE_KEY = "";
 const TRACKING_YEAR = 2027;
 const SESSION_STORAGE_KEY = "my-year-tracker-session";
+const LOCAL_ENTRIES_STORAGE_KEY = "my-year-practice-logs";
 const activityNames = {
   ballet: "ballet practice",
   coding: "coding",
@@ -16,7 +17,7 @@ const signOutButton = document.querySelector("#sign-out-button");
 const isSupabaseConfigured = SUPABASE_URL.startsWith("https://")
   && SUPABASE_PUBLISHABLE_KEY.length > 10;
 let trackerEntries = [];
-let trackerSignedIn = false;
+let trackerSignedIn = !isSupabaseConfigured;
 
 document.querySelectorAll(".tracker-year").forEach((element) => {
   element.textContent = TRACKING_YEAR;
@@ -229,6 +230,21 @@ function renderHeatmap(activity, entries) {
   card.querySelector("[data-active-days]").textContent = activeEntries.length;
 }
 
+function readLocalEntries() {
+  const saved = localStorage.getItem(LOCAL_ENTRIES_STORAGE_KEY);
+  if (!saved) return [];
+  const entries = JSON.parse(saved);
+  if (!Array.isArray(entries)) throw new Error("Saved tracker data is not in the expected format.");
+  return entries.filter((entry) => (
+    entry
+      && entry.entry_date?.startsWith(`${TRACKING_YEAR}-`)
+      && ["ballet", "coding"].includes(entry.activity)
+      && Number.isFinite(Number(entry.hours))
+      && Number(entry.hours) > 0
+      && Number(entry.hours) <= 24
+  ));
+}
+
 async function loadEntries() {
   const params = new URLSearchParams({ select: "entry_date,activity,hours" });
   const entries = await restRequest(`practice_logs?${params}`);
@@ -281,9 +297,50 @@ saveButton.addEventListener("click", () => {
 if (!isSupabaseConfigured) {
   setupNote.hidden = false;
   authPanel.hidden = true;
-  renderHeatmap("ballet", trackerEntries);
-  renderHeatmap("coding", trackerEntries);
-  setTrackerStatus("Cloud sync is not connected yet. Follow the setup guide to create your private tracker.");
+  const today = new Date();
+  document.querySelector("#log-date").value = today.getFullYear() === TRACKING_YEAR
+    ? dateToIso(new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())))
+    : `${TRACKING_YEAR}-01-01`;
+  try {
+    trackerEntries = readLocalEntries();
+    renderHeatmap("ballet", trackerEntries);
+    renderHeatmap("coding", trackerEntries);
+    setTrackerStatus("Ready to log. Entries are saved in this browser only.");
+  } catch (error) {
+    setTrackerStatus(`Could not read saved tracker data: ${error.message}`, true);
+  }
+
+  logForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const activity = document.querySelector("#log-activity").value;
+    const date = document.querySelector("#log-date").value;
+    const hours = Number(document.querySelector("#log-hours").value);
+    if (!date.startsWith(`${TRACKING_YEAR}-`) || !Number.isFinite(hours) || hours < 0 || hours > 24) {
+      setTrackerStatus(`Enter a date in ${TRACKING_YEAR} and a total from 0 to 24 hours.`, true);
+      return;
+    }
+    if (Math.abs(hours * 4 - Math.round(hours * 4)) > 0.0001) {
+      setTrackerStatus("Enter hours in 15-minute increments (for example, 1.25).", true);
+      return;
+    }
+
+    try {
+      const updatedEntries = trackerEntries.filter(
+        (entry) => entry.entry_date !== date || entry.activity !== activity,
+      );
+      if (hours > 0) updatedEntries.push({ entry_date: date, activity, hours });
+      localStorage.setItem(LOCAL_ENTRIES_STORAGE_KEY, JSON.stringify(updatedEntries));
+      trackerEntries = updatedEntries;
+      renderHeatmap("ballet", trackerEntries);
+      renderHeatmap("coding", trackerEntries);
+      setTrackerStatus(hours === 0
+        ? `Cleared ${activityNames[activity]} for ${date}. Saved in this browser only.`
+        : `${hoursLabel(hours)} of ${activityNames[activity]} saved for ${date}. The calendar is updated.`);
+      document.querySelector("#log-hours").value = "";
+    } catch (error) {
+      setTrackerStatus(`Could not save your hours: ${error.message}`, true);
+    }
+  });
 } else {
   authPanel.hidden = false;
   setupNote.hidden = true;
