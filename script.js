@@ -814,3 +814,199 @@ try {
 } catch (error) {
   setLibraryStatus(`Could not load your library: ${error.message}`, true);
 }
+
+const MONEY_STORAGE_KEY = "my-year-monthly-money";
+const EMERGENCY_FUND_GOAL = 600;
+const moneyForm = document.querySelector("#money-form");
+const moneyStatus = document.querySelector("#money-status");
+const openingBalanceInput = document.querySelector("#opening-balance");
+const moneyMonthInput = document.querySelector("#money-month");
+const monthlyIncomeInput = document.querySelector("#monthly-income");
+const monthlySpendingInput = document.querySelector("#monthly-spending");
+const moneyRows = document.querySelector("#money-month-rows");
+const emergencyBalanceCard = document.querySelector("#emergency-balance-card");
+const emergencyBalanceOutput = document.querySelector("#emergency-balance");
+const emergencyWarning = document.querySelector("#emergency-warning");
+const monthNames = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+let moneyData = { openingBalance: null, months: {} };
+
+function setMoneyStatus(message, isError = false) {
+  moneyStatus.textContent = message;
+  moneyStatus.dataset.error = isError ? "true" : "false";
+}
+
+function readMoneyData() {
+  const saved = localStorage.getItem(MONEY_STORAGE_KEY);
+  if (!saved) return { openingBalance: null, months: {} };
+  const parsed = JSON.parse(saved);
+  if (!parsed || typeof parsed !== "object" || !parsed.months || typeof parsed.months !== "object") {
+    throw new Error("Saved monthly money data is not in the expected format.");
+  }
+  const openingBalance = parsed.openingBalance === null ? null : Number(parsed.openingBalance);
+  if (openingBalance !== null && (!Number.isFinite(openingBalance) || openingBalance < 0)) {
+    throw new Error("Saved starting emergency-fund balance is invalid.");
+  }
+  const months = {};
+  Object.entries(parsed.months).forEach(([month, values]) => {
+    const monthNumber = Number(month);
+    const income = Number(values?.income);
+    const spending = Number(values?.spending);
+    if (
+      Number.isInteger(monthNumber)
+      && monthNumber >= 1
+      && monthNumber <= 12
+      && Number.isFinite(income)
+      && income >= 0
+      && Number.isFinite(spending)
+      && spending >= 0
+    ) {
+      months[monthNumber] = { income, spending };
+    }
+  });
+  return { openingBalance, months };
+}
+
+function formatMoney(amount) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(amount);
+}
+
+function cents(amount) {
+  return Math.round(Number(amount) * 100);
+}
+
+function renderMoney() {
+  const openingCents = moneyData.openingBalance === null ? null : cents(moneyData.openingBalance);
+  const cardBalance = openingCents === null
+    ? null
+    : Object.values(moneyData.months).reduce(
+      (balance, month) => balance + cents(month.income) - cents(month.spending),
+      openingCents,
+    );
+  emergencyBalanceOutput.textContent = cardBalance === null ? "Set balance" : formatMoney(cardBalance / 100);
+  emergencyBalanceCard.dataset.warning = String(cardBalance !== null && cardBalance < cents(EMERGENCY_FUND_GOAL));
+  emergencyWarning.textContent = cardBalance === null
+    ? "Enter your current balance to start"
+    : cardBalance < cents(EMERGENCY_FUND_GOAL)
+      ? `${formatMoney(EMERGENCY_FUND_GOAL)} goal · below goal`
+      : `${formatMoney(EMERGENCY_FUND_GOAL)} goal · on track`;
+
+  moneyRows.replaceChildren();
+  let runningBalance = openingCents;
+  for (let month = 1; month <= 12; month += 1) {
+    const values = moneyData.months[month];
+    if (values && runningBalance !== null) {
+      runningBalance += cents(values.income) - cents(values.spending);
+    }
+    const row = document.createElement("tr");
+    const monthCell = document.createElement("td");
+    monthCell.textContent = monthNames[month - 1];
+    row.append(monthCell);
+    if (!values) {
+      const empty = document.createElement("td");
+      empty.colSpan = 4;
+      empty.className = "money-empty-row";
+      empty.textContent = "No monthly totals saved";
+      row.append(empty);
+    } else {
+      const netCents = cents(values.income) - cents(values.spending);
+      const cells = [
+        formatMoney(values.income),
+        formatMoney(values.spending),
+        formatMoney(netCents / 100),
+        runningBalance === null ? "Set starting balance" : formatMoney(runningBalance / 100),
+      ];
+      cells.forEach((value, index) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        if (index === 2) cell.className = netCents < 0 ? "money-negative" : "money-positive";
+        if (index === 3 && runningBalance !== null && runningBalance < cents(EMERGENCY_FUND_GOAL)) {
+          cell.className = "money-negative";
+        }
+        row.append(cell);
+      });
+    }
+    moneyRows.append(row);
+  }
+}
+
+function loadSelectedMonth() {
+  const month = moneyData.months[Number(moneyMonthInput.value)];
+  monthlyIncomeInput.value = month ? String(month.income) : "";
+  monthlySpendingInput.value = month ? String(month.spending) : "";
+}
+
+moneyMonthInput.addEventListener("change", loadSelectedMonth);
+
+moneyForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const openingValue = openingBalanceInput.value.trim();
+  const incomeValue = monthlyIncomeInput.value.trim();
+  const spendingValue = monthlySpendingInput.value.trim();
+  const openingBalance = Number(openingBalanceInput.value);
+  const income = Number(monthlyIncomeInput.value);
+  const spending = Number(monthlySpendingInput.value);
+  const month = Number(moneyMonthInput.value);
+  if (
+    !openingValue
+    || !incomeValue
+    || !spendingValue
+    || !Number.isFinite(openingBalance)
+    || openingBalance < 0
+    || !Number.isFinite(income)
+    || income < 0
+    || !Number.isFinite(spending)
+    || spending < 0
+    || [openingBalance, income, spending].some((amount) => amount > 10_000_000)
+    || !Number.isInteger(month)
+    || month < 1
+    || month > 12
+  ) {
+    setMoneyStatus("Enter a starting balance, monthly income, and monthly spending from $0 to $10,000,000.", true);
+    return;
+  }
+
+  const updatedData = {
+    openingBalance: Math.round(openingBalance * 100) / 100,
+    months: {
+      ...moneyData.months,
+      [month]: {
+        income: Math.round(income * 100) / 100,
+        spending: Math.round(spending * 100) / 100,
+      },
+    },
+  };
+  try {
+    localStorage.setItem(MONEY_STORAGE_KEY, JSON.stringify(updatedData));
+    moneyData = updatedData;
+    renderMoney();
+    const balanceAfterSave = cents(moneyData.openingBalance)
+      + Object.values(moneyData.months).reduce(
+        (balance, values) => balance + cents(values.income) - cents(values.spending),
+        0,
+      );
+    setMoneyStatus(
+      balanceAfterSave < cents(EMERGENCY_FUND_GOAL)
+        ? `${monthNames[month - 1]} saved. Your estimated emergency fund is below the $600 goal.`
+        : `${monthNames[month - 1]} saved. Your estimated emergency fund is at or above $600.`,
+    );
+  } catch (error) {
+    setMoneyStatus(`Could not save your monthly totals: ${error.message}`, true);
+  }
+});
+
+try {
+  moneyData = readMoneyData();
+  if (moneyData.openingBalance !== null) {
+    openingBalanceInput.value = String(moneyData.openingBalance);
+  }
+  renderMoney();
+  loadSelectedMonth();
+} catch (error) {
+  setMoneyStatus(`Could not load your money tracker: ${error.message}`, true);
+}

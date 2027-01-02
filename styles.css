@@ -866,6 +866,71 @@ h1, h2, blockquote {
 .book-cover-photo + .book-cover-copy { position: relative; }
 #cancel-book-edit[hidden] { display: none; }
 
+.money-section { margin-top: 40px; }
+.emergency-balance-card {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  min-width: 175px;
+  padding: 14px 18px;
+  border: 1px solid #dfe7d9;
+  border-radius: 12px;
+  background: #edf1ea;
+  color: var(--ink);
+}
+.emergency-balance-card > span { color: #697068; font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+.emergency-balance-card strong { font-family: Georgia, serif; font-size: 27px; font-weight: 500; }
+.emergency-balance-card small { color: #737970; font-size: 10px; }
+.emergency-balance-card[data-warning="true"] { border-color: #e0a59a; background: #fff0ec; color: #8d302a; }
+.emergency-balance-card[data-warning="true"] > span,
+.emergency-balance-card[data-warning="true"] small { color: #a53d34; }
+.money-status {
+  margin: 0 0 14px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: #edf1ea;
+  color: var(--ink);
+  font-size: 12px;
+}
+.money-status:empty { display: none; }
+.money-status[data-error="true"] { background: #fff0ec; color: #8d3e2d; }
+.money-form {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.3fr) repeat(3, minmax(130px, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.money-form > label { display: grid; gap: 6px; color: #737970; font-size: 11px; font-weight: 700; }
+.money-form input, .money-form select {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.money-input-wrap { display: flex; align-items: center; gap: 4px; height: 38px; padding-left: 10px; border: 1px solid var(--line); border-radius: 7px; color: #858b83; }
+.money-input-wrap input { height: 36px; padding-left: 2px; border: 0; outline: 0; }
+.money-save-button { height: 38px; white-space: nowrap; }
+.money-form-help { grid-column: 1 / -1; margin: -2px 0 0; color: #92978f; font-size: 10px; line-height: 1.5; }
+.money-table-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.money-table { width: 100%; border-collapse: collapse; text-align: left; }
+.money-table th, .money-table td { padding: 11px 15px; border-bottom: 1px solid #eff0eb; white-space: nowrap; font-size: 11px; }
+.money-table th { color: #858b83; font-size: 9px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+.money-table td:first-child { font-weight: 700; }
+.money-table tbody tr:last-child td { border-bottom: 0; }
+.money-table .money-empty-row td { padding: 18px 15px; color: #92978f; font-weight: 400; }
+.money-negative { color: #a53d34; }
+.money-positive { color: #47765d; }
+
 @media (max-width: 1050px) {
   .sidebar { width: 82px; padding-inline: 14px; }
   .brand-name, .nav-item span, .profile > div:not(.avatar), .more-button { display: none; }
@@ -885,7 +950,7 @@ h1, h2, blockquote {
     border-top: 1px solid var(--line);
   }
   .brand, .profile { display: none; }
-  .nav { margin: 0; height: 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .nav { margin: 0; height: 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
   .nav-item { height: 50px; }
   .nav-item span { display: block; font-size: 9px; }
   .nav-item { flex-direction: column; justify-content: center; gap: 3px; }
@@ -908,6 +973,8 @@ h1, h2, blockquote {
   .log-save-button { justify-self: start; }
   .book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .book-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .money-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .money-form-help { grid-column: 1 / -1; }
 }
 
 @media (max-width: 440px) {
@@ -930,4 +997,8 @@ h1, h2, blockquote {
   .book-card-actions button { padding: 0 8px; font-size: 8px; }
   .book-fields { grid-template-columns: 1fr; }
   .book-cover-upload { grid-column: auto; }
+  .library-heading { flex-wrap: wrap; }
+  .emergency-balance-card { justify-items: start; }
+  .money-form { grid-template-columns: 1fr; }
+  .money-form-help { grid-column: auto; }
 }

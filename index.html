@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Year at a Glance</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><circle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%2318251f%22/><text x=%2232%22 y=%2242%22 text-anchor=%22middle%22 font-family=%22Georgia%22 font-size=%2232%22 fill=%22white%22>M</text></svg>" />
-    <link rel="stylesheet" href="styles.css?v=heatmap-jan-fix" />
+    <link rel="stylesheet" href="styles.css?v=money-tracker-2027-01" />
   </head>
   <body>
     <aside class="sidebar">
@@ -34,6 +34,10 @@
         <a class="nav-item" href="#library-title">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2zM17 7h2a1 1 0 0 1 1 1v11h-3M8 8h5M8 11h5" /></svg>
           <span>Library</span>
+        </a>
+        <a class="nav-item" href="#money-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5c-.6-.7-1.6-1-2.8-1-1.5 0-2.6.7-2.6 1.8 0 2.8 5.2 1.1 5.2 4 0 1.2-1.2 2-2.9 2-1.2 0-2.3-.4-3-1.2M12 5.5v13" /></svg>
+          <span>Money</span>
         </a>
       </nav>
 
@@ -253,6 +257,66 @@
         </section>
       </section>
 
+      <section class="money-section" aria-labelledby="money-title">
+        <div class="library-heading">
+          <div>
+            <p class="eyebrow">MONEY, WITH INTENTION</p>
+            <h2 id="money-title">Monthly money check-in</h2>
+            <p class="library-intro">Track what came in, what went out, and your emergency-fund progress.</p>
+          </div>
+          <div id="emergency-balance-card" class="emergency-balance-card" data-warning="false">
+            <span>Emergency fund</span>
+            <strong id="emergency-balance">$0.00</strong>
+            <small id="emergency-warning">Goal: $600</small>
+          </div>
+        </div>
+
+        <p id="money-status" class="money-status" role="status" aria-live="polite"></p>
+
+        <form id="money-form" class="money-form">
+          <label>
+            Starting emergency-fund balance
+            <span class="money-input-wrap"><span>$</span><input id="opening-balance" type="number" min="0" max="10000000" step="0.01" placeholder="Enter current amount" required /></span>
+          </label>
+          <label>
+            Month
+            <select id="money-month">
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </label>
+          <label>
+            Income this month
+            <span class="money-input-wrap"><span>$</span><input id="monthly-income" type="number" min="0" max="10000000" step="0.01" placeholder="0.00" required /></span>
+          </label>
+          <label>
+            Spending this month
+            <span class="money-input-wrap"><span>$</span><input id="monthly-spending" type="number" min="0" max="10000000" step="0.01" placeholder="0.00" required /></span>
+          </label>
+          <button class="save-button money-save-button" type="submit">Save month</button>
+          <p class="money-form-help">The fund estimate is your starting balance plus income minus spending for each month entered. It’s a tracker, not a bank balance.</p>
+        </form>
+
+        <div class="money-table-wrap">
+          <table class="money-table">
+            <thead>
+              <tr><th scope="col">Month</th><th scope="col">Income</th><th scope="col">Spending</th><th scope="col">Net</th><th scope="col">Fund after month</th></tr>
+            </thead>
+            <tbody id="money-month-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="library-section" aria-labelledby="library-title">
         <div class="library-heading">
           <div>
@@ -344,6 +408,6 @@
       </section>
     </main>
 
-    <script src="script.js?v=heatmap-jan-fix"></script>
+    <script src="script.js?v=money-tracker-2027-01"></script>
   </body>
 </html>

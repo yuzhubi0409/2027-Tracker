@@ -22,4 +22,4 @@ The tracker stores daily ballet and coding totals in Supabase so the same accoun
 
 The heatmaps show the total hours for each activity on each day in 2027. Enter hours in 15-minute increments; saving a date replaces that activity's daily total, and entering `0` clears it. Color levels are under 0.5, 0.5–under 1, 1–under 2, and 2 or more hours.
 
-The reading library is saved separately in the current browser. Book page counts and uploaded cover images do not sync through Supabase.
+The reading library and monthly money tracker are saved separately in the current browser. Book page counts, uploaded cover images, monthly income/spending, and emergency-fund estimates do not sync through Supabase.
